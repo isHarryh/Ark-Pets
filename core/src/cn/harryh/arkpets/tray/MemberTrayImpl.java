@@ -29,7 +29,7 @@ public class MemberTrayImpl extends MemberTray {
     private JDialog popWindow;
     private JPopupMenu popMenu;
     private TrayIcon icon;
-    public AnimData keepAnim;
+    public volatile AnimData keepAnim;
 
     /** Initializes a per-character tray icon instance for an ArkPets. <br/>
      * Must be used after Gdx.app was initialized.
@@ -94,14 +94,9 @@ public class MemberTrayImpl extends MemberTray {
     @Override
     public void onExit() {
         Logger.info("MemberTray", "Request to exit");
-        // The Swing cleanup runs on the EDT, while the exit scheduling is deliberately
-        // decoupled from it, so that a failure in the cleanup cannot prevent the app
-        // from exiting. The intentional-close flag has been set either by the logout
-        // handler (before this method was invoked) or by remove() -> disconnect()
-        // below, so neither the disconnected-notification nor the reconnection
-        // workflow will be triggered by the upcoming socket closure.
+        Gdx.app.postRunnable(() -> arkPets.cha.setAlpha(0f));
         runOnEdt(this::remove);
-        arkPets.cha.setAlpha(0f);
+
         Timer exitTimer = new Timer("MemberTray-Exit", true);
         exitTimer.schedule(new TimerTask() {
             @Override
@@ -180,21 +175,26 @@ public class MemberTrayImpl extends MemberTray {
     }
 
     public void onConnected() {
-        runOnEdt(() -> {
+        Logger.info("MemberTray", "Integrated tray service connected");
+        boolean[] menuState = new boolean[2]; // [0] action mode enabled, [1] transparent mode enabled
+        runOnEdtAndWait(() -> {
             // If integration was succeeded, remove the ISOLATED tray icon.
-            Logger.info("MemberTray", "Integrated tray service connected");
             if (icon != null)
                 SystemTray.getSystemTray().remove(icon);
-            client.sendRequest(SocketData.ofLogin(uuid, name));
-            if (arkPets.canChangeStage())
-                sendOperation(SocketData.Operation.CAN_CHANGE_STAGE);
             for (MenuElement element : popMenu.getSubElements()) {
                 if (element.equals(optKeepAnimDis))
-                    sendOperation(SocketData.Operation.KEEP_ACTION);
+                    menuState[0] = true;
                 if (element.equals(optTransparentDis))
-                    sendOperation(SocketData.Operation.TRANSPARENT_MODE);
+                    menuState[1] = true;
             }
         });
+        client.sendRequest(SocketData.ofLogin(uuid, name));
+        if (arkPets.canChangeStage())
+            sendOperation(SocketData.Operation.CAN_CHANGE_STAGE);
+        if (menuState[0])
+            sendOperation(SocketData.Operation.KEEP_ACTION);
+        if (menuState[1])
+            sendOperation(SocketData.Operation.TRANSPARENT_MODE);
     }
 
     public void onDisconnected() {

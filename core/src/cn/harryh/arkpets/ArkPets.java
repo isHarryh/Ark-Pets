@@ -246,9 +246,9 @@ public class ArkPets extends InputApplicationAdaptor {
             AnimData anim = cha.getPlaying();
             cha.setAnimation(anim.derive(Math.abs(anim.mobility()) * sign));
         }
-        if (tray.keepAnim != null && tray.keepAnim.mobility() != 0) {
-            AnimData anim = tray.keepAnim;
-            tray.keepAnim = anim.derive(Math.abs(anim.mobility()) * sign);
+        AnimData keepAnim = tray.keepAnim;
+        if (keepAnim != null && keepAnim.mobility() != 0) {
+            tray.keepAnim = keepAnim.derive(Math.abs(keepAnim.mobility()) * sign);
         }
     }
 
@@ -285,7 +285,6 @@ public class ArkPets extends InputApplicationAdaptor {
             int y = (int) (windowPosition.now().y + getMouseDeltaY());
             plane.changePosition(Gdx.graphics.getDeltaTime(), x, -(cha.camera.getHeight() + y));
             windowPosition.setToEnd();
-            tray.hideDialog();
             if (Math.abs(getLastDragDeltaX()) >= changeDirectionXThreshold && config.behavior_direction_switching >= 2)
                 changeMobilitySign((int) Math.signum(getLastDragDeltaX()));
         }
