@@ -26,6 +26,7 @@ import com.badlogic.gdx.utils.BufferUtils;
 
 import java.io.IOException;
 import java.nio.IntBuffer;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -536,6 +537,13 @@ public class ArkPets extends InputApplicationAdaptor {
                 StringBuilder builder = new StringBuilder("Showing window list\n");
                 WindowSystem.getWindowList(true).forEach(hWndCtrl -> builder.append(hWndCtrl).append("\n"));
                 Logger.debug("Debugger", builder.toString());
+            });
+            registerKeyTyped('M', () -> {
+                Logger.debug("Debugger", "Matrix info");
+                Logger.debug("Debugger", "Current state: " + behavior.getCurrentMatrixState());
+                for (int[] m : behavior.getDebugMatrix()) {
+                    Logger.debug("Debugger", Arrays.toString(m));
+                }
             });
         }
     }
