@@ -3,6 +3,7 @@
  */
 package cn.harryh.arkpets;
 
+import cn.harryh.arkpets.network.Connections;
 import cn.harryh.arkpets.utils.ArgPending;
 import cn.harryh.arkpets.utils.Logger;
 import cn.harryh.arkpets.utils.SentryHelper;
@@ -60,6 +61,12 @@ public class DesktopLauncher {
                 System.exit(0);
             }
         };
+
+        // Allow disabling TLS certificate verification only through an explicit JVM option.
+        if (Boolean.getBoolean("arkpets.trustAllSsl")) {
+            Connections.enableTrustAllUnsafe();
+            Logger.warn("Network", "TLS certificate verification is disabled by JVM option \"arkpets.trustAllSsl\".");
+        }
 
         SentryHelper.init();
         SentryHelper.beginDesktopSession();

@@ -12,6 +12,7 @@ import cn.harryh.arkpets.guitasks.GuiTask;
 import cn.harryh.arkpets.guitasks.requests.CheckAppUpdateTask;
 import cn.harryh.arkpets.guitasks.requests.DownloadAppTask;
 import cn.harryh.arkpets.guitasks.requests.McCheckAppUpdateTask;
+import cn.harryh.arkpets.network.Connections;
 import cn.harryh.arkpets.network.SourceStrategy;
 import cn.harryh.arkpets.network.api.McQueryVersion;
 import cn.harryh.arkpets.platform.StartupConfig;
@@ -133,6 +134,7 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
 
     private NoticeBar appVersionNotice;
     private NoticeBar diskFreeSpaceNotice;
+    private NoticeBar insecureTlsNotice;
     private WarningHandbookEntrance displayScaleHelpEntrance;
     private DangerHandbookEntrance displayFpsHelpEntrance;
 
@@ -602,6 +604,27 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                 return "当前磁盘存储空间不足，可能影响使用体验。";
             }
         };
+        insecureTlsNotice = new NoticeBar(noticeBox) {
+            @Override
+            protected boolean isToActivate() {
+                return Connections.isTrustAllUnsafe();
+            }
+
+            @Override
+            protected javafx.scene.paint.Color getColor() {
+                return GuiPrefabs.COLOR_WARNING;
+            }
+
+            @Override
+            protected String getIconSVGPath() {
+                return GuiPrefabs.Icons.SVG_WARNING_ALT;
+            }
+
+            @Override
+            protected String getText() {
+                return "TLS 证书校验已禁用，存在中间人攻击风险。\n下载内容不可信且不安全，请谨慎操作。";
+            }
+        };
     }
 
     private void initHandbookEntrance() {
@@ -668,6 +691,7 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                 task.setOnSucceeded(e -> {
                     appVersionNotice.refresh();
                     diskFreeSpaceNotice.refresh();
+                    insecureTlsNotice.refresh();
                     displayScaleHelpEntrance.refresh();
                     displayFpsHelpEntrance.refresh();
                 });
