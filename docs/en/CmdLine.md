@@ -31,5 +31,13 @@ cd /d D:\MyArkPets
 ArkPets --direct-start --debug
 ```
 
-### Notes
 If using the `.jar` distribution, prefix command executions with `java -jar ArkPets.jar` or target `ArkPets.jar` directly. Ensure full filenames and paths are explicitly declared.
+
+### JVM Options
+The following options are not application arguments. They must be passed as JVM options. For installer builds, add a new `java-options=...` line in `app/ArkPets.cfg`.
+
+| Option                         | Description                                                                                                                                                                   |
+|:-------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-Darkpets.useSystemFont=true` | Make the launcher use system fonts instead of the bundled Source Han Sans. Useful when locally installed fonts cause garbled text. (v3.14.0+)                                 |
+| `-Darkpets.usesystemfont=true` | Legacy name, still supported now. Will be dropped at v4.x. (v3.10.0+)                                                                                                         |
+| `-Darkpets.trustAllSsl=true`   | Disable HTTPS certificate verification. Use only for troubleshooting with self-signed proxies. This significantly increases the risk of man-in-the-middle attacks. (v3.14.0+) |

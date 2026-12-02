@@ -86,7 +86,7 @@ Launcher UI displays garbled text or broken fonts?
 > Force system font fallback to resolve rendering errors:
 > 1. Navigate to the `app` folder in the installation directory (or right-click the launcher shortcut on the desktop, select **Open file location**, then open the `app` folder).
 > 2. Open `ArkPets.cfg` using a text editor.
-> 3. Append `java-options=-Darkpets.usesystemfont=true` to the final line.
+> 3. Append `java-options=-Darkpets.useSystemFont=true` to the final line.
 > 4. Save the file and relaunch the application.
 
 ### 7.
@@ -94,3 +94,14 @@ How to collect application log files?
 > 1. In launcher Options, click **Export Logs**.
 > 2. Select **Recent Logs** inside the log manager dialog, then click **Export Selected Logs**.
 > 3. Set log verbosity to `DEBUG` prior to reproduction if detailed diagnostic traces are required.
+
+### 8.
+"SSL certificate error" or unable to establish a secure connection?
+> Check the system time, proxy address, and proxy certificate first.
+> If the proxy uses a self-signed certificate, add its root CA to the system or application trust store.
+> Only when troubleshooting on a trusted network, you can temporarily disable certificate verification:
+> 1. Open the `app` folder in the installation directory.
+> 2. Open `ArkPets.cfg` in a text editor.
+> 3. Append `java-options=-Darkpets.trustAllSsl=true` to the final line.
+> 4. Save the file and restart ArkPets.
+> **Warning:** This disables all HTTPS certificate verification and exposes you to man-in-the-middle attacks. Remove the line once the issue is resolved.
