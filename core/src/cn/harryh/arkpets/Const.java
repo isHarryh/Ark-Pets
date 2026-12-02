@@ -152,14 +152,14 @@ public final class Const {
         }
 
         public void loadFontToJavafx() {
-            if (System.getProperty("arkpets.usesystemfont") == null) {
+            if (!isForceSystemFont()) {
                 javafx.scene.text.Font.loadFont(Objects.requireNonNull(extractFont()).toURI().toString(),
                         javafx.scene.text.Font.getDefault().getSize());
             }
         }
 
         public void loadFontToSwing() {
-            if (System.getProperty("arkpets.usesystemfont") == null) {
+            if (!isForceSystemFont()) {
                 try {
                     File fontFile = Objects.requireNonNull(extractFont());
                     java.awt.Font font = java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, fontFile);
@@ -170,6 +170,11 @@ public final class Const {
                     Logger.error("System", "Failed to load tray menu font, details see below.", e);
                 }
             }
+        }
+
+        private boolean isForceSystemFont() {
+            return Boolean.getBoolean("arkpets.useSystemFont") // Since 3.14
+                    || Boolean.getBoolean("arkpets.usesystemfont"); // Since 3.10
         }
 
         private File extractFont() {
