@@ -115,6 +115,7 @@ public final class RootModule implements Controller<ArkHomeFX> {
         List<Node> backgroundNodes = List.of(sidebar, wrapper1, wrapper2, wrapper3);
         app.dialogs.registerDialog("announceDialog", body, backgroundNodes, "/UI/AnnounceDialog.fxml");
         app.dialogs.registerDialog("downloadDialog", body, backgroundNodes, "/UI/DownloadDialog.fxml");
+        app.dialogs.registerDialog("importModelDialog", body, backgroundNodes, "/UI/ImportModelDialog.fxml");
         app.dialogs.registerDialog("logDialog", body, backgroundNodes, "/UI/LogDialog.fxml");
 
         initAnnoEntrance();

@@ -33,5 +33,13 @@ cd /d D:\MyArkPets
 ArkPets --direct-start --debug
 ```
 
-### 提示
 如果您使用的程序文件是 `.jar` 版本 ，命令行应该以形如 `java -jar ArkPets.jar` 或者 `ArkPets.jar` 开头。注意写完整文件名。
+
+### JVM 选项
+以下选项不是 ArkPets 的应用参数，需要通过 JVM 选项传入。对于安装包版本，可以在 `app/ArkPets.cfg` 中新增一行 `java-options=...` 来设置。
+
+| 选项                             | 描述                                                  |
+|:-------------------------------|:----------------------------------------------------|
+| `-Darkpets.useSystemFont=true` | 启动器改用系统字体渲染，而不是内置的思源黑体。适用于系统字体冲突导致的文字乱码。(v3.14.0+)  |
+| `-Darkpets.usesystemfont=true` | 上述字段的曾用名，新版本仍然生效，但预计在 v4.x 移除。(v3.10.0+)            |
+| `-Darkpets.trustAllSsl=true`   | 关闭 HTTPS 证书校验。仅用于自签名代理等排障场景，会显著增加中间人攻击风险。(v3.14.0+) |

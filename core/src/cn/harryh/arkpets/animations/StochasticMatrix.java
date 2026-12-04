@@ -13,7 +13,7 @@ public class StochasticMatrix {
     protected final boolean[] disabled;
     protected final AnimData[] binds;
 
-    public static int[][] DEFAULT_WEIGHTS = new int[][]{
+    private static final int[][] DEFAULT_WEIGHTS = new int[][]{
             // IDLE SIT SLEEP MOVE_L MOVE_R SPECIAL
             {40, 20, 10, 10, 10, 10}, // IDLE -> ?
             {30, 40, 20, 10, 10, 10}, // SIT -> ?
@@ -48,7 +48,7 @@ public class StochasticMatrix {
      * @param weights The weights array of the states.
      * @param disabledRef The reference to the disabled states array. If a state is disabled, its weight is ignored.
      */
-    public record StochasticMatrixRow(int[] weights, boolean[] disabledRef) {
+    private record StochasticMatrixRow(int[] weights, boolean[] disabledRef) {
         public StochasticMatrixRow {
             if (weights.length != StochasticState.values().length)
                 throw new IllegalArgumentException("Weights length mismatch");
@@ -69,6 +69,13 @@ public class StochasticMatrix {
         }
     }
 
+    /** Creates a stochastic matrix with the default weights.
+     * @return A new stochastic matrix instance.
+     */
+    public static StochasticMatrix createDefault() {
+        return new StochasticMatrix(DEFAULT_WEIGHTS);
+    }
+
     /** Initializes the stochastic matrix with given weights.
      * @param weights The weights 2D array. Each row corresponds to a state,
      *                and each column corresponds to the weight of transition to another state.
@@ -79,8 +86,9 @@ public class StochasticMatrix {
         this.weights = new StochasticMatrixRow[weights.length];
         this.disabled = new boolean[StochasticState.values().length];
         this.binds = new AnimData[StochasticState.values().length];
+        // Clone the weight arrays to prevent this matrix from modifying the given ones.
         for (int i = 0; i < weights.length; i++)
-            this.weights[i] = new StochasticMatrixRow(weights[i], this.disabled);
+            this.weights[i] = new StochasticMatrixRow(weights[i].clone(), this.disabled);
     }
 
     public AnimData nextAnimOf(StochasticState state) {
@@ -103,8 +111,13 @@ public class StochasticMatrix {
         return binds[state.ordinal()];
     }
 
+    /** Gets the next state to transit to from the given state.
+     * @param state The current state.
+     * @return The next state, or the given state if no transition is available.
+     */
     public StochasticState transitedAnimOf(StochasticState state) {
-        return weights[state.ordinal()].random();
+        StochasticState newState = weights[state.ordinal()].random();
+        return newState == null ? state : newState;
     }
 
     public AnimData getStateAnim(StochasticState state) {
@@ -115,12 +128,22 @@ public class StochasticMatrix {
         binds[state.ordinal()] = anim;
     }
 
-    public void scale(StochasticState state, float factor) {
+    /** Scales the weights of transitioning into the given state, i.e. the column of the state in the matrix.
+     * <p>
+     * The weight of a positive transition never drops below 1, so that the state remains reachable
+     * even if the factor is zero.
+     * @param state The target state of the transitions to be scaled.
+     * @param factor The scale factor, which must not be negative.
+     */
+    public void scaleIncoming(StochasticState state, float factor) {
         if (factor < 0)
-            throw new IllegalArgumentException("Scale factor cannot be positive");
+            throw new IllegalArgumentException("Scale factor cannot be negative");
         int ord = state.ordinal();
-        for (int i = 0; i < weights[ord].weights.length; i++)
-            weights[ord].weights[i] = Math.round(weights[ord].weights[i] * factor);
+        for (StochasticMatrixRow row : weights) {
+            int weight = row.weights[ord];
+            if (weight > 0)
+                row.weights[ord] = Math.max(1, Math.round(weight * factor));
+        }
     }
 
     public void disable(StochasticState state) {

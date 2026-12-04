@@ -18,7 +18,15 @@ import static cn.harryh.arkpets.Const.httpTimeoutDefault;
 
 
 public class Connections {
-    public static boolean trustAllUnsafe = false;
+    private static volatile boolean trustAllUnsafe = false;
+
+    public static void enableTrustAllUnsafe() {
+        trustAllUnsafe = true;
+    }
+
+    public static boolean isTrustAllUnsafe() {
+        return trustAllUnsafe;
+    }
 
     /** Creates an HTTPS connection of the given URL, and then try to connect it.
      * @param url The URL to connect.

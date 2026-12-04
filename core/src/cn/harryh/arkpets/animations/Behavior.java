@@ -19,13 +19,8 @@ abstract public class Behavior {
     public Behavior() {
         actionAutoGetter = new Cached<>();
         actionAutoGetter.setValueProducer(() -> {
-            StochasticState newState = currentMatrix.transitedAnimOf(currentState);
-            if (newState == null) {
-                return currentMatrix.getStateAnim(currentState);
-            } else {
-                currentState = newState;
-                return currentMatrix.getStateAnim(newState);
-            }
+            currentState = currentMatrix.transitedAnimOf(currentState);
+            return currentMatrix.getStateAnim(currentState);
         });
         actionAutoGetter.setCacheAgeProducer(() -> {
             AnimData cache = actionAutoGetter.getCachedValue();

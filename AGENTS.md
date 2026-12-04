@@ -31,9 +31,14 @@ Two Gradle modules (see `settings.gradle`), root package `cn.harryh.arkpets`:
 core/     Pet runtime (libGDX app) and shared code, depended on by desktop
 desktop/  Launcher (JavaFX app), main entry classes
 assets/   Shared resources (desktop's resources directory points here)
-docs/     User-facing docs (Debug.md, CmdLine.md, CustomModel.md, FAQ.md, Telemetry.md, Platforms.md, Credits.md)
+docs/     User-facing docs, localized under en/ and zh_CN/ (plus the cross-platform matrix `Platforms.md`)
 docs/scripts/  Packaging scripts referenced by dist tasks (Inno Setup .iss, macPackage.sh, appImagePackage.sh)
 ```
+
+> **Docs layout**:
+> `docs/en/` holds the English docs and `docs/zh_CN/` holds the Chinese docs.
+> The root `README.md` is the Chinese README, and `docs/zh_CN/README.md` is a symlink to it.
+> The changelog lives at `docs/zh_CN/CHANGELOG.md` and is not localized.
 
 > **Non-standard source layout**:
 > sources live directly in `src/` (i.e. `core/src/cn/harryh/...`), NOT in `src/main/java`.
@@ -53,7 +58,7 @@ docs/scripts/  Packaging scripts referenced by dist tasks (Inno Setup .iss, macP
 | P `natives`     | JNA bindings to native APIs (X11, Wayland, macOS CoreGraphics/HIServices, Windows TaskbarList) |
 | P `rpc`         | DBus interfaces for KWin/Mutter (Wayland window control and plugin loading) |
 | P `concurrent`  | Launcher & pet IPC: `SocketServer`, `SocketClient`, `ProcessPool`    |
-| P `telemetry`   | Opt-in telemetry with a WAL design, see `docs/Telemetry.md`          |
+| P `telemetry`   | Opt-in telemetry with a WAL design, see `docs/zh_CN/Telemetry.md`    |
 | P `tray`        | System tray integration (`HostTray`, `MemberTrayProxy`/`MemberTrayImpl`, `TrayPopup`) |
 | P `assets`      | Model metadata and search: `ModelItem`, `ModelsDataset`, `SkeletonLoader` |
 | P `transitions` | Easing/transition helpers for smooth movement                        |
@@ -84,7 +89,7 @@ The JavaFX launcher starts pets either embedded
 or as separate processes via the socket-based IPC in `core/.../concurrent`
 (spawned with `ProcessPool.submit(BootstrapLauncher.class, ...)`).
 Notable CLI flags: `--config`, `--ui-style`, `--glfw-lib`, `--load-lib`, plus log-level flags.
-CLI options are documented in `docs/CmdLine.md`.
+CLI options are documented in `docs/zh_CN/CmdLine.md` (English version at `docs/en/CmdLine.md`).
 Platform quirks: macOS boots with an async GLFW library and a Swing/AWT bootstrap (no `XstartOnFirstThread`); Linux disables libdecor.
 
 ## Building
@@ -126,4 +131,4 @@ To cross-build for another OS, set `forceJavaFXPlatform` / `forceLWJGLPlatform` 
 ### VCS
 
 - **Commit messages**: conventional commits style written in English.
-- **Changelog**: `CHANGELOG.md` uses a custom table format. When asked to update the changelog, follow the skill at `.agents/skills/update-changelog/SKILL.md`.
+- **Changelog**: `docs/zh_CN/CHANGELOG.md` uses a custom table format. When asked to update the changelog, follow the skill at `.agents/skills/update-changelog/SKILL.md`.

@@ -1,5 +1,26 @@
 # 更新日志 / CHANGELOG
 
+## v3.14
+| **新增**                                   |                                                                                        |
+|:-----------------------------------------|:---------------------------------------------------------------------------------------|
+| [`#176`]<br>[`a3ccc38e`]                 | 新增了**拖拽导入模型库**的功能以及一个全新的导入模型库对话框，现在可以直接向其中拖入 zip 压缩包来导入模型库。                            |
+| [`#175`]<br>[`e607a13a`]<br>[`dfab0b47`] | 新增了对系统图形信息（GPU 渲染器、最大纹理尺寸和最大渲染缓冲区尺寸）的遥测采集。                                             |
+| [`605729e0`]                             | 新增了“关闭 HTTPS 证书校验”的 JVM 选项 `-Darkpets.trustAllSsl=true`。<br>移除了先前可通过 GUI 对话框关闭证书校验的功能。 |
+
+| **修复**                                   |                                                                                                  |
+|:-----------------------------------------|:-------------------------------------------------------------------------------------------------|
+| [`#181`]<br>[`de044cda`]                 | 修复了桌宠动作行为矩阵的权重缩放计算错误的问题，现在动作活跃度可以正确影响桌宠进入 Idle 状态的频率。                                            |
+| [`#178`]<br>[`8c99027d`]<br>[`5edb9300`] | 修复了与托盘系统及跨进程通信有关的边界条件问题，提升了桌宠退出时及集成托盘初始化失败时的行为鲁棒性。                                               |
+| [`02ca1940`]                             | 修复了在部分情况下，网络下载任务未接收到完整文件时未被判定为失败的问题。                                                             |
+
+| **优化**                                   |                                                                                               |
+|:-----------------------------------------|:----------------------------------------------------------------------------------------------|
+| [`#171`]<br>[`5e3c9b83`]<br>[`6bacdfc1`] | 将 libGDX 从 1.11.0 升级到了 1.14.2，并改用 [com.amilego.gdx](https://github.com/AmiLego/libgdx) 发布的构建。 |
+| [`#178`]<br>[`cb8f9c18`]<br>[`876db667`] | 优化了启动器和集成托盘的线程模型，将外部浏览操作移至后台线程，并将 Swing 托盘组件的相关操作统一到事件调度线程（EDT）执行，缓解了托盘菜单的卡顿。                 |
+| [`#185`]<br>[`3509e6d2`]                 | 优化了渲染桌宠背景颜色的实现方式，降低了内存及显存占用，并解决了潜在的内存泄露问题。                                                    |
+| [`5a498579`]                             | 将 JavaFX 库升级到了 17.0.21，并将 CommonMark 库升级到了 0.32.0。                                            |
+| [`c6ce3d75`]                             | 优化了“使用系统字体”的 JVM 选项的解析，现在建议使用 `-Darkpets.useSystemFont=true` 写法。                              |
+
 ## v3.13
 | **新增**                  |                                                                                                      |
 |:------------------------|:-----------------------------------------------------------------------------------------------------|
@@ -651,7 +672,13 @@
 [`#167`]: https://github.com/isHarryh/Ark-Pets/pull/167
 [`#169`]: https://github.com/isHarryh/Ark-Pets/pull/169
 [`#170`]: https://github.com/isHarryh/Ark-Pets/pull/170
+[`#171`]: https://github.com/isHarryh/Ark-Pets/pull/171
 [`#174`]: https://github.com/isHarryh/Ark-Pets/pull/174
+[`#175`]: https://github.com/isHarryh/Ark-Pets/pull/175
+[`#176`]: https://github.com/isHarryh/Ark-Pets/pull/176
+[`#178`]: https://github.com/isHarryh/Ark-Pets/pull/178
+[`#181`]: https://github.com/isHarryh/Ark-Pets/pull/181
+[`#185`]: https://github.com/isHarryh/Ark-Pets/pull/185
 [`3253706`]: https://github.com/isHarryh/Ark-Pets/commit/3253706fde859a316b3e08362dd57adb98c1df8c
 [`7b2e856`]: https://github.com/isHarryh/Ark-Pets/commit/7b2e8562579ebabbb102b40122cf3130463f03bc
 [`ff82a1e`]: https://github.com/isHarryh/Ark-Pets/commit/ff82a1e21ce396c345038b4cb340f10eeca89cf2
@@ -818,3 +845,18 @@
 [`7013296`]: https://github.com/isHarryh/Ark-Pets/commit/701329688023507a4f15386feee2a418cf8e9796
 [`f99793f`]: https://github.com/isHarryh/Ark-Pets/commit/f99793f8bee03ef59612c87407943268c6d529de
 [`543aa50`]: https://github.com/isHarryh/Ark-Pets/commit/543aa50303518df266f6a2fb9f65fc0f1c90138a
+[`5e3c9b83`]: https://github.com/isHarryh/Ark-Pets/commit/5e3c9b83056aae7cbf35fac2546e0e255fe6f43d
+[`6bacdfc1`]: https://github.com/isHarryh/Ark-Pets/commit/6bacdfc1b3d6e80d6b1b1f3db1cab46d8c38bd9b
+[`e607a13a`]: https://github.com/isHarryh/Ark-Pets/commit/e607a13aa8cd426288642d4a17537d230f23b10d
+[`a3ccc38e`]: https://github.com/isHarryh/Ark-Pets/commit/a3ccc38e9a75af029cbbe778ad969875ee8a45ed
+[`cb8f9c18`]: https://github.com/isHarryh/Ark-Pets/commit/cb8f9c1826d0dd98453e2788a59dfd8074981613
+[`876db667`]: https://github.com/isHarryh/Ark-Pets/commit/876db6670368bab79f9adac63e0958fed9189ddc
+[`de044cda`]: https://github.com/isHarryh/Ark-Pets/commit/de044cda4a651cc4663b416da3ea745cd8e62286
+[`3509e6d2`]: https://github.com/isHarryh/Ark-Pets/commit/3509e6d21bce47f7012fda731b764347d8429326
+[`dfab0b47`]: https://github.com/isHarryh/Ark-Pets/commit/dfab0b4754590ce0c1c3117b2ee86f9c7455d6c3
+[`8c99027d`]: https://github.com/isHarryh/Ark-Pets/commit/8c99027dd9d93efbfeae0c6b7d2a6d66250e6e83
+[`5edb9300`]: https://github.com/isHarryh/Ark-Pets/commit/5edb9300e54d19e8b7ca8b4d5feb35f4dc220d75
+[`02ca1940`]: https://github.com/isHarryh/Ark-Pets/commit/02ca19405c9ecc32880421d30125c95d780d7b59
+[`5a498579`]: https://github.com/isHarryh/Ark-Pets/commit/5a498579368b31c0f11a3b0828d5190091e6fc1e
+[`605729e0`]: https://github.com/isHarryh/Ark-Pets/commit/605729e038c802637813c0b5af2dd17ecbd1b211
+[`c6ce3d75`]: https://github.com/isHarryh/Ark-Pets/commit/c6ce3d7524d187cd1279deeb5202b53614e7ab95

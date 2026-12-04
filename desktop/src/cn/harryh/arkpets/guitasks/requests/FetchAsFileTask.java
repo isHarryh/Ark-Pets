@@ -10,10 +10,7 @@ import javafx.concurrent.Task;
 import javafx.scene.layout.StackPane;
 
 import javax.net.ssl.HttpsURLConnection;
-import java.io.File;
-import java.io.IOException;
-import java.io.InterruptedIOException;
-import java.io.OutputStream;
+import java.io.*;
 import java.net.URL;
 import java.nio.file.Files;
 import java.util.UUID;
@@ -91,11 +88,17 @@ abstract public class FetchAsFileTask extends FetchTask {
                 this.updateMessage("正在等待数据响应");
                 try {
                     Connections.consume(connection, os, recorder);
-                    Logger.info("Network", "Fetched " + StringUtils.getMaskedURL(remoteURL) +
-                            " , size: " + recorder.getTotalBytes());
                 } catch (InterruptedIOException e) {
-                    return false;
+                    if (isCancelled())
+                        return false;
+                    throw e;
                 }
+
+                if (fullSize > 0 && recorder.getTotalBytes() != fullSize) {
+                    Logger.error("Network", "Consumed " + recorder.getTotalBytes() + " bytes but expected " + fullSize + " bytes");
+                    throw new EOFException("Consumed size is not equal to the expected size");
+                }
+                Logger.info("Network", "Fetched " + StringUtils.getMaskedURL(remoteURL) + " , size: " + recorder.getTotalBytes());
                 return this.isDone() && !this.isCancelled();
             }
         };

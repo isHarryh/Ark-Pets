@@ -4,6 +4,7 @@
 package cn.harryh.arkpets;
 
 import cn.harryh.arkpets.controllers.Titlebar;
+import cn.harryh.arkpets.network.Connections;
 import cn.harryh.arkpets.platform.WindowSystem;
 import cn.harryh.arkpets.telemetry.CorePerformanceSampler;
 import cn.harryh.arkpets.telemetry.HeartbeatSession;
@@ -118,6 +119,11 @@ public class BootstrapLauncher {
         };
         // Disable libdecor to avoid glfw and javafx problem on linux.
         if(isLinux) GLFW.glfwInitHint(GLFW.GLFW_WAYLAND_LIBDECOR, GLFW.GLFW_WAYLAND_DISABLE_LIBDECOR);
+        // Allow disabling TLS certificate verification only through an explicit JVM option.
+        if (Boolean.getBoolean("arkpets.trustAllSsl")) {
+            Connections.enableTrustAllUnsafe();
+            Logger.warn("Network", "TLS certificate verification is disabled by JVM option \"arkpets.trustAllSsl\".");
+        }
         // Start telemetry
         SentryHelper.init();
         SentryHelper.beginDesktopSession();

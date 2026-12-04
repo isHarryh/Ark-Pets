@@ -16,8 +16,6 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.utils.ScreenUtils;
 
-import static cn.harryh.arkpets.Const.canvasMaxSize;
-
 
 /** The class represents the render pass which draws the camera's frame buffer
  * to the screen along with additional effects such as outline and shadow.
@@ -58,10 +56,13 @@ public class PostProcessRenderPass {
      * @param bgColor The background color which can include alpha value.
      */
     public void setCanvas(Color bgColor) {
-        Pixmap pixmap = new Pixmap(canvasMaxSize, canvasMaxSize, Format.RGBA8888);
+        Pixmap pixmap = new Pixmap(1, 1, Format.RGBA8888);
         pixmap.setColor(bgColor);
         pixmap.fill();
+        if (bgTexture != null)
+            bgTexture.dispose();
         bgTexture = new Texture(pixmap);
+        pixmap.dispose();
     }
 
     /** Requests to set the outline's alpha value.
@@ -103,7 +104,7 @@ public class PostProcessRenderPass {
         ScreenUtils.clear(0, 0, 0, 0, true);
         batch.begin();
         batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-        batch.draw(bgTexture, 0, 0);
+        batch.draw(bgTexture, 0, 0, camera.getWidth(), camera.getHeight());
         batch.draw(passedTexture,
                 0, 0, 0, 0, camera.getWidth(), camera.getHeight(),
                 1, 1, 0,

@@ -530,20 +530,7 @@ public class GuiPrefabs {
                 h3.setText("接收数据超时。请尝试更换网络环境、检查防火墙和代理设置。");
             } else if (e instanceof SSLException) {
                 h2.setText("无法建立安全的神经连接");
-                h3.setText("SSL证书错误，请检查代理设置。您也可以尝试[信任]所有证书后重试刚才的操作。");
-                Button trustButton = new ButtonBuilder()
-                        .setText("信 任")
-                        .setTextColor(COLOR_WHITE)
-                        .setBackgroundColor(COLOR_WARNING)
-                        .setFontSize(13)
-                        .setOnAction(ev -> disposeDialog(dialog))
-                        .build();
-                trustButton.setOnAction(ev -> {
-                    Logger.warn("ErrorDialog", "Set SSL trust all to true");
-                    Connections.trustAllUnsafe = true;
-                    Dialogs.disposeDialog(dialog);
-                });
-                Dialogs.attachAction(dialog, trustButton, 0);
+                h3.setText("SSL证书错误，请检查代理设置、系统时间及证书信任链。");
             } else if (e instanceof ZipException) {
                 h3.setText("压缩文件相关错误。可能是文件不完整或已损坏，请稍后重试。");
             }

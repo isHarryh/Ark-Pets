@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  */
 public final class Const {
     // App version
-    public static final Version appVersion              = new Version(3, 13, 1);
+    public static final Version appVersion              = new Version(3, 14, 0);
     public static final Version datasetLowestVersion    = new Version(2, 2, 0);
 
     // App name
@@ -120,6 +120,7 @@ public final class Const {
         public static final String urlOfficialHomePage      = "https://arkpets.harryh.cn/?from=client";
         public static final String urlRepoPage              = "https://github.com/isHarryh/Ark-Pets";
         public static final String urlRepoReadmePage        = "https://github.com/isHarryh/Ark-Pets#readme";
+        public static final String urlModelsRepoPage        = "https://github.com/isHarryh/Ark-Models";
         public static final String urlMirrorChyan           = "https://mirrorchyan.com/";
         public static final String urlWikiPrefix            = "https://prts.wiki/w/";
         public static final String tempDirPath              = "temp/";
@@ -173,7 +174,7 @@ public final class Const {
          * characters that require encoding, such as the space in "Application Support" on macOS.
          */
         public void loadFontToJavafx() {
-            if (System.getProperty("arkpets.usesystemfont") != null)
+            if (isForceSystemFont())
                 return;
             File fontFile = Objects.requireNonNull(extractFont());
             try (InputStream stream = new FileInputStream(fontFile)) {
@@ -185,7 +186,7 @@ public final class Const {
         }
 
         public void loadFontToSwing() {
-            if (System.getProperty("arkpets.usesystemfont") == null) {
+            if (!isForceSystemFont()) {
                 try {
                     File fontFile = Objects.requireNonNull(extractFont());
                     java.awt.Font font = java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, fontFile);
@@ -196,6 +197,11 @@ public final class Const {
                     Logger.error("System", "Failed to load tray menu font, details see below.", e);
                 }
             }
+        }
+
+        private boolean isForceSystemFont() {
+            return Boolean.getBoolean("arkpets.useSystemFont") // Since 3.14
+                    || Boolean.getBoolean("arkpets.usesystemfont"); // Since 3.10
         }
 
         private File extractFont() {
