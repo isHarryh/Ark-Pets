@@ -575,9 +575,9 @@ public class ArkPets extends InputApplicationAdaptor {
                 StringBuilder builder = new StringBuilder("Showing window list\n");
                 WindowSystem.getWindowList(true).forEach(hWndCtrl -> builder.append(hWndCtrl).append("\n"));
                 Logger.debug("Debugger", builder.toString());
-                var dpid = MacHelper.findDockPid();
-                Logger.debug("Debugger", "DockPID: " + dpid);
                 if(isMac) {
+                    var dpid = MacHelper.findDockPid();
+                    Logger.debug("Debugger", "DockPID: " + dpid);
                     var dockFrame = MacHelper.getDockRealFrame((int) dpid);
                     Logger.debug("Debugger", dockFrame == null ? "DockFrame: null"
                             : "DockFrame: x=" + dockFrame.origin.x + " y=" + dockFrame.origin.y
