@@ -59,6 +59,9 @@ public class ArkHomeFX extends Application {
     public SettingsModule settingsModule;
     public Titlebar titleBar;
 
+    /** Whether the app is stopping, used to cancel the background initialization. */
+    private volatile boolean stopped = false;
+
     static {
         FontsConfig.REGULAR.loadFontToJavafx();
         FontsConfig.BOLD.loadFontToJavafx();
@@ -104,35 +107,10 @@ public class ArkHomeFX extends Application {
         // After the stage is shown, do initialization.
         stage.show();
         rootModule.popSplashScreen(e -> {
-            // Initialize socket server and HostTray.
-            try {
-                HostTray hostTray = HostTray.getInstance();
-                if (hostTray != null) {
-                    hostTray.setOnCloseStage(() -> Platform.runLater(rootModule::exit));
-                    hostTray.setOnShowStage(() -> Platform.runLater(stage::show));
-                    SocketServer.getInstance().startServer(hostTray);
-                    hostTray.applyTrayIcon();
-                } else {
-                    Logger.error("HostTray","Failed to get tray instance");
-                }
-            } catch (PortUtils.NoPortAvailableException ex) {
-                Logger.error("SocketServer", "No available port, thus server cannot be started");
-                // No HostTray icon will be applied when this situation happens.
-            } catch (PortUtils.ServerCollisionException ex) {
-                Logger.error("SocketServer", "Server is already running");
-                SocketClient socketClient = new SocketClient();
-                socketClient.connect(() -> {
-                            Logger.info("Launcher", "Request to start an existed Launcher");
-                            socketClient.sendRequest(SocketData.ofOperation(UUID.randomUUID(), SocketData.Operation.ACTIVATE_LAUNCHER));
-                            socketClient.disconnect();
-                        },
-                        new SocketClient.ClientSocketSession(socketClient, null));
-                // Explicitly cancel the followed initialization in this start method.
-                Platform.exit();
-                return;
-            } catch (Exception ex) {
-                Logger.error("Launcher", "Failed to initialize socket server or HostTray, details see below.", ex);
-            }
+            // Initialize socket server and HostTray in the background, so that the
+            // cross-toolkit synchronized invocations (e.g., SwingUtilities.invokeAndWait)
+            // would never block or deadlock the JavaFX Application Thread.
+            ProcessPool.getInstance().execute(this::initHostTrayAndServer);
 
             // Initialize modules.
             Logger.info("Launcher", "Loading modules");
@@ -162,8 +140,47 @@ public class ArkHomeFX extends Application {
         }, Duration.ZERO, durationFast);
     }
 
+    /** Initializes the socket server and the HostTray.
+     * Runs in the background because it performs cross-toolkit synchronized
+     * invocations (e.g., SwingUtilities.invokeAndWait) that may block for a
+     * long time, which should never happen on the JavaFX Application Thread.
+     */
+    private void initHostTrayAndServer() {
+        try {
+            HostTray hostTray = HostTray.getInstance();
+            if (hostTray != null) {
+                hostTray.setOnCloseStage(() -> Platform.runLater(rootModule::exit));
+                hostTray.setOnShowStage(() -> Platform.runLater(stage::show));
+                if (stopped)
+                    return;
+                SocketServer.getInstance().startServer(hostTray);
+                hostTray.applyTrayIcon();
+            } else {
+                Logger.error("HostTray", "Failed to get tray instance");
+            }
+        } catch (PortUtils.NoPortAvailableException ex) {
+            Logger.error("SocketServer", "No available port, thus server cannot be started");
+            // No HostTray icon will be applied when this situation happens.
+        } catch (PortUtils.ServerCollisionException ex) {
+            Logger.error("SocketServer", "Server is already running");
+            SocketClient socketClient = new SocketClient();
+            socketClient.connect(() -> {
+                        Logger.info("Launcher", "Request to start an existed Launcher");
+                        socketClient.sendRequest(SocketData.ofOperation(UUID.randomUUID(), SocketData.Operation.ACTIVATE_LAUNCHER));
+                        socketClient.disconnect();
+                    },
+                    new SocketClient.ClientSocketSession(socketClient, null));
+            // Shut down the app explicitly, since the followed initialization
+            // is performed concurrently on the JavaFX Application Thread.
+            Platform.exit();
+        } catch (Exception ex) {
+            Logger.error("Launcher", "Failed to initialize socket server or HostTray, details see below.", ex);
+        }
+    }
+
     @Override
     public void stop() {
+        stopped = true;
         if (config != null && config.launcher_solid_exit) {
             // Notify ArkPets core instances that connected to this app to close.
             HostTray.getInstance().forEachMemberTray(memberTray -> memberTray.sendOperation(SocketData.Operation.LOGOUT));

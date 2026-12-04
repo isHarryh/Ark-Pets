@@ -127,6 +127,19 @@ public class BootstrapLauncher {
         // Start telemetry
         SentryHelper.init();
         SentryHelper.beginDesktopSession();
+        // Bootstrap AWT on macOS before JavaFX, mirroring the macOS branch of startCore().
+        // Otherwise, the AppKit run loop would never be pumped by the main thread that has
+        // already been parked inside the JavaFX bootstrap, and the later lazy AWT
+        // initialization (e.g., HostTray) would deadlock the whole startup.
+        if (isMac) {
+            Logger.info("System", "Running on macOS, bootstrapping AWT before JavaFX.");
+            System.setProperty("apple.awt.application.name", desktopTitle);
+            try {
+                SwingUtilities.invokeAndWait(Toolkit::getDefaultToolkit);
+            } catch (Exception e) {
+                Logger.error("System", "Failed to bootstrap AWT, details see below.", e);
+            }
+        }
         // Java FX bootstrap
         Application.launch(ArkHomeFX.class, ArgPending.argCache);
         Logger.info("System", "Exited from DesktopLauncher successfully");
