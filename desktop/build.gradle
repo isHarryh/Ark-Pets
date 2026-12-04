@@ -47,10 +47,6 @@ tasks.register("run", JavaExec) {
     jvmArgs += "-Dfile.encoding=UTF-8"
     if (sentryDsn)
         jvmArgs += "-Dsentry.dsn=${sentryDsn}"
-
-    if (OperatingSystem.current() == OperatingSystem.MAC_OS) {
-        jvmArgs += "-XstartOnFirstThread" // Required to run on macOS
-    }
 }
 
 // Runs the app within debug.

@@ -38,8 +38,6 @@ public class BootstrapLauncher {
     private static boolean isDirectStart = false;
     public static File customConfig;
 
-    // Please note that on macOS your application needs to be started with the -XstartOnFirstThread JVM argument
-
     public static void main(String[] args) {
         // Disable assistive technologies
         System.setProperty("javax.accessibility.assistive_technologies", "");
